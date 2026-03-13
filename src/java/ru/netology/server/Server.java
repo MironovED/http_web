@@ -4,11 +4,6 @@ import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -76,7 +71,6 @@ public class Server {
         }
     }
 
-
     private void sendResponse(OutputStream out, int statusCode, String statusText, String body) throws IOException {
         byte[] bodyBytes = body.getBytes(StandardCharsets.UTF_8);
         String response =
@@ -89,5 +83,4 @@ public class Server {
         out.flush();
 
     }
-
 }
