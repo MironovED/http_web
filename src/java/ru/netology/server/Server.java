@@ -2,6 +2,7 @@ package ru.netology.server;
 
 import ru.netology.dto.Request;
 import ru.netology.handlers.Handler;
+import ru.netology.utils.HttpUtils;
 
 import java.io.*;
 import java.net.ServerSocket;
@@ -44,13 +45,14 @@ public class Server {
 
     private void handleClient(Socket socket) {
         try (
-             BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
-             BufferedOutputStream out = new BufferedOutputStream(socket.getOutputStream())
+                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+                BufferedOutputStream out = new BufferedOutputStream(socket.getOutputStream())
         ) {
             // здесь уже начинаем работать непосредственно с объектов dto
             Request request = parseRequest(in);
+
             if (request == null) {
-                sendResponse(out, "404 Not Found", "text/plain", "Bad Request".getBytes(StandardCharsets.UTF_8));
+                HttpUtils.sendResponse(out, "404 Not Found", "text/plain", "Bad Request".getBytes(StandardCharsets.UTF_8));
                 return;
             }
 
@@ -61,14 +63,14 @@ public class Server {
             if (handler != null) {
                 handler.handle(request, out);
             } else {
-                sendResponse(out, "404 Not Found", "text/plain", "Not Found".getBytes(StandardCharsets.UTF_8));
+                HttpUtils.sendResponse(out, "404 Not Found", "text/plain", "Not Found".getBytes(StandardCharsets.UTF_8));
             }
         } catch (IOException e) {
             e.printStackTrace();
         } finally {
             try {
                 socket.close();
-            } catch (IOException e){
+            } catch (IOException e) {
                 e.printStackTrace();
             }
         }
@@ -108,7 +110,7 @@ public class Server {
             char[] bodyChars = new char[contentLength]; //создаем массив символов размером длины Content-Length
             int read = 0;
             while (read < contentLength) {
-                int r = in.read(bodyChars, read, contentLength - read);
+                int r = in.read(bodyChars, read, contentLength - read); // Body начинается после \r\n\r\n
                 if (r == -1) break; // условия завершения цикла вайл
                 read += r;
             }
@@ -116,16 +118,5 @@ public class Server {
         }
 
         return new Request(method, path, headers, body);
-    }
-
-    private void sendResponse(BufferedOutputStream out, String status, String contentType, byte[] body) throws IOException {
-        PrintWriter pw = new PrintWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8), false);
-        pw.printf("HTTP/1.1 %s\r\n", status);
-        pw.printf("Content-Type: %s\r\n", contentType);
-        pw.printf("Content-Length: %d\r\n", body.length);
-        pw.print("\r\n");
-        pw.flush();
-        out.write(body);
-        out.flush();
     }
 }

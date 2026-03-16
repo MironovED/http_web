@@ -4,6 +4,7 @@ package ru.netology;
 import ru.netology.dto.Request;
 import ru.netology.handlers.Handler;
 import ru.netology.server.Server;
+import ru.netology.utils.HttpUtils;
 
 import java.io.BufferedOutputStream;
 import java.io.IOException;
