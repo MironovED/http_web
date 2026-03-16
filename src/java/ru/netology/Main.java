@@ -1,6 +1,5 @@
 package ru.netology;
 
-
 import ru.netology.server.Server;
 
 public class Main {
