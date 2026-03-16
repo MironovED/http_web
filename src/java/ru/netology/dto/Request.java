@@ -4,13 +4,19 @@ import java.util.Map;
 
 public class Request {
     private String method;
+    private String path;
     private Map<String,String> headers;
     private String body;
 
-    public Request(String method, Map<String,String> headers, String body) {
+    public Request(String method,String path, Map<String,String> headers, String body) {
         this.method = method;
+        this.path = path;
         this.headers = headers;
         this.body = body;
+    }
+
+    public String getPath() {
+        return path;
     }
 
     public String getMethod() {
