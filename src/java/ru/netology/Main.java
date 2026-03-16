@@ -1,30 +1,24 @@
 package ru.netology;
 
 
+import ru.netology.dto.Request;
+import ru.netology.handlers.Handler;
 import ru.netology.server.Server;
+
+import java.io.BufferedOutputStream;
 
 public class Main {
     public static void main(String[] args) {
         var server = new Server(8800);
+        // добавление хендлеров (обработчиков)
+        server.addHandler("GET", "/messages", new Handler() {
+            public void handle(Request request, BufferedOutputStream responseStream) {
+            }
+        });
+        server.addHandler("POST", "/messages", new Handler() {
+            public void handle(Request request, BufferedOutputStream responseStream) {
+            }
+        });
         server.runServer();
     }
-
-//    public static void main(String[] args){
-//        final var server = new Server();
-//        // код инициализации сервера (из вашего предыдущего ДЗ)
-//
-//        // добавление хендлеров (обработчиков)
-//        server.addHandler("GET", "/messages", new Handler() {
-//            public void handle(Request request, BufferedOutputStream responseStream) {
-//                // TODO: handlers code
-//            }
-//        });
-//        server.addHandler("POST", "/messages", new Handler() {
-//            public void handle(Request request, BufferedOutputStream responseStream) {
-//                // TODO: handlers code
-//            }
-//        });
-//
-//        server.listen(9999);
-//    }
 }
