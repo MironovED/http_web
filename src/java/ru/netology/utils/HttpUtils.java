@@ -79,4 +79,33 @@ public class HttpUtils {
                 .get()
                 .toString();
     }
+
+    /**
+     * Метод получения параметров из body запроса
+     *
+     * @param request объект типа Request
+     * @return path в виде строки
+     */
+    public static String getPostParam(String name, Request request) {
+        if (request.getHeaders().get("Content-Type").contains("x-www-form-urlencoded")) {
+        List<NameValuePair> list = URLEncodedUtils.parse(request.getBody(), StandardCharsets.UTF_8, '?', '&');
+        return list.stream()
+                .filter(v -> v.getName().equals(name))
+                .findFirst()
+                .get()
+                .toString();
+        }
+        return null;
+    }
+
+    public static List<String> getPostParams(Request request) {
+        if (request.getHeaders().get("Content-Type").contains("x-www-form-urlencoded")) {
+            return URLEncodedUtils.parse(request.getBody(), StandardCharsets.UTF_8, '?', '&')
+                    .stream()
+                    .map(Object::toString)
+                    .filter(v -> v.contains("="))
+                    .collect(Collectors.toList());
+        }
+        return null;
+    }
 }

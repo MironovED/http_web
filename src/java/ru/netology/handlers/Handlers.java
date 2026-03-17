@@ -60,5 +60,17 @@ public class Handlers {
                 responseStream.flush();
             }
         });
+
+        addHandler("POST", "/", new Handler() {
+            public void handle(Request request, BufferedOutputStream responseStream) throws IOException {
+                PrintWriter pw = new PrintWriter(new OutputStreamWriter(responseStream, StandardCharsets.UTF_8), false);
+                pw.printf("HTTP/1.1 %s\r\n", "200");
+                pw.printf("Content-Type: %s\r\n", request.getHeaders().get("Content-Type"));
+                pw.print("\r\n");
+                pw.flush();
+                responseStream.flush();
+            }
+        });
+
     }
 }

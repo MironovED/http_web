@@ -11,14 +11,15 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.logging.Logger;
 
-import static ru.netology.utils.HttpUtils.getPath;
-import static ru.netology.utils.HttpUtils.sendResponse;
+import static ru.netology.utils.HttpUtils.*;
 
 public class Server {
     private final int port;
     private final ExecutorService threadPool = Executors.newFixedThreadPool(64);
     private final Map<String, ConcurrentHashMap<String, Handler>> handlers;
+    private static final Logger logger = Logger.getLogger(Server.class.getName());
 
     public Server(int port, Map<String, ConcurrentHashMap<String, Handler>> handlers) {
         this.port = port;
@@ -56,6 +57,7 @@ public class Server {
                         "Bad Request".getBytes(StandardCharsets.UTF_8));
                 return;
             }
+            logger.info(request.toString());
             if (request.getPath().contains("?")) {
                 String newPath =  getPath(request);
                 request.setPath(newPath); //отделяем query параметры от path
@@ -78,6 +80,7 @@ public class Server {
         } finally {
             try {
                 socket.close();
+                logger.info("Выполнили обработку запроса, закрыли текущий поток");
             } catch (IOException e) {
                 e.printStackTrace();
             }
