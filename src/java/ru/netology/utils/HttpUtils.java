@@ -76,6 +76,7 @@ public class HttpUtils {
         return URLEncodedUtils.parse(request.getPath(), StandardCharsets.UTF_8, '?', '&')
                 .stream()
                 .findFirst()
+                .get()
                 .toString();
     }
 }

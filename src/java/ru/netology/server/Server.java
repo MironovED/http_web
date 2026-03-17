@@ -2,7 +2,6 @@ package ru.netology.server;
 
 import ru.netology.dto.Request;
 import ru.netology.handlers.Handler;
-import ru.netology.utils.HttpUtils;
 
 import java.io.*;
 import java.net.ServerSocket;
@@ -13,17 +12,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import static ru.netology.utils.HttpUtils.getPath;
+import static ru.netology.utils.HttpUtils.sendResponse;
+
 public class Server {
     private final int port;
     private final ExecutorService threadPool = Executors.newFixedThreadPool(64);
-    private final Map<String, ConcurrentHashMap<String, Handler>> handlers = new ConcurrentHashMap<>();
+    private final Map<String, ConcurrentHashMap<String, Handler>> handlers;
 
-    public Server(int port) {
+    public Server(int port, Map<String, ConcurrentHashMap<String, Handler>> handlers) {
         this.port = port;
-    }
-
-    public void addHandler(String method, String path, Handler handler) {
-        handlers.computeIfAbsent(method, k -> new ConcurrentHashMap<>()).put(path, handler);
+        this.handlers = handlers;
     }
 
     public void runServer() {
@@ -31,7 +30,7 @@ public class Server {
             while (!Thread.currentThread().isInterrupted()) { //Проверяет, был ли этот поток прерван, если false?
                 try {
                     Socket socket = serverSocket.accept();
-                    threadPool.execute(() -> handleClient(socket)); //выполняет переданную функцию в потоке(это может текущий поток или новый)
+                    threadPool.execute(() -> handleClient(socket)); //выполняет переданную функцию в потоке(это может быть текущий поток или новый)
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -45,25 +44,34 @@ public class Server {
 
     private void handleClient(Socket socket) {
         try (
-                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
-                BufferedOutputStream out = new BufferedOutputStream(socket.getOutputStream())
+                var in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+                var out = new BufferedOutputStream(socket.getOutputStream())
         ) {
-            // здесь уже начинаем работать непосредственно с объектов dto
             Request request = parseRequest(in);
-
             if (request == null) {
-                HttpUtils.sendResponse(out, "404 Not Found", "text/plain", "Bad Request".getBytes(StandardCharsets.UTF_8));
+                sendResponse(
+                        out,
+                        "404 Not Found",
+                        "text/plain",
+                        "Bad Request".getBytes(StandardCharsets.UTF_8));
                 return;
+            }
+            if (request.getPath().contains("?")) {
+                String newPath =  getPath(request);
+                request.setPath(newPath); //отделяем query параметры от path
             }
 
             Handler handler = handlers
                     .getOrDefault(request.getMethod(), new ConcurrentHashMap<>())
                     .get(request.getPath());
-
             if (handler != null) {
                 handler.handle(request, out);
             } else {
-                HttpUtils.sendResponse(out, "404 Not Found", "text/plain", "Not Found".getBytes(StandardCharsets.UTF_8));
+                sendResponse(
+                        out,
+                        "404 Not Found",
+                        "text/plain",
+                        "Not Found".getBytes(StandardCharsets.UTF_8));
             }
         } catch (IOException e) {
             e.printStackTrace();

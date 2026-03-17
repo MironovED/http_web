@@ -2,10 +2,17 @@ package ru.netology.dto;
 
 import java.util.Map;
 
+/**
+ * ДТО http запроса
+ */
 public class Request {
+    /** Метод http запроса */
     private String method;
+    /** Путь http запроса, без query параметров */
     private String path;
+    /** Хидеры http запроса */
     private Map<String,String> headers;
+    /** Тело http запроса */
     private String body;
 
     public Request(String method,String path, Map<String,String> headers, String body) {
@@ -29,5 +36,9 @@ public class Request {
 
     public String getBody() {
         return body;
+    }
+
+    public void setPath(String path){
+        this.path = path;
     }
 }
